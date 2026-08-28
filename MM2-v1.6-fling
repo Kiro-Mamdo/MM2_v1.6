@@ -1,0 +1,746 @@
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local function GetNotificationHolder()
+    local screenGui = PlayerGui:FindFirstChild("CustomNotificationGui")
+    if not screenGui then
+        screenGui = Instance.new("ScreenGui")
+        screenGui.Name = "CustomNotificationGui"
+        screenGui.ResetOnSpawn = false
+        screenGui.Parent = PlayerGui
+    end
+
+    local holder = screenGui:FindFirstChild("Holder")
+    if not holder then
+        holder = Instance.new("Frame")
+        holder.Name = "Holder"
+        holder.Size = UDim2.new(0, 360, 1, -40)
+        holder.Position = UDim2.new(1, -380, 0, 25)
+        holder.BackgroundTransparency = 1
+        holder.Parent = screenGui
+
+        local listLayout = Instance.new("UIListLayout")
+        listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        listLayout.Padding = UDim.new(0, 12)
+        listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+        listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+        listLayout.Parent = holder
+    end
+
+    return holder
+end
+
+local function Notify(titleText, messageText, displayTime)
+    titleText = titleText or "Notification"
+    messageText = messageText or "System notification message."
+    displayTime = displayTime or 4
+
+    local holder = GetNotificationHolder()
+
+    local container = Instance.new("Frame")
+    container.Size = UDim2.new(1, 0, 0, 0)
+    container.BackgroundTransparency = 1
+    container.ClipsDescendants = false
+    container.Parent = holder
+
+    local shadow = Instance.new("ImageLabel")
+    shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+    shadow.Position = UDim2.new(0.5, 0, 0.5, 6)
+    shadow.Size = UDim2.new(1, 30, 1, 30)
+    shadow.BackgroundTransparency = 1
+    shadow.Image = "rbxassetid://5554236805"
+    shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+    shadow.ImageTransparency = 0.35
+    shadow.ScaleType = Enum.ScaleType.Slice
+    shadow.SliceCenter = Rect.new(23, 23, 277, 277)
+    shadow.ZIndex = 1
+    shadow.Parent = container
+
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(1, 0, 0, 88)
+    card.Position = UDim2.new(1, 120, 0, 0)
+    card.BackgroundColor3 = Color3.fromRGB(15, 17, 26)
+    card.BackgroundTransparency = 0.05
+    card.BorderSizePixel = 0
+    card.ClipsDescendants = true
+    card.ZIndex = 2
+    card.Parent = container
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 16)
+    corner.Parent = card
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(147, 51, 234)
+    stroke.Thickness = 1.8
+    stroke.Transparency = 0.2
+    stroke.Parent = card
+
+    local strokeGradient = Instance.new("UIGradient")
+    strokeGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(168, 85, 247)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(59, 130, 246)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(236, 72, 153))
+    })
+    strokeGradient.Rotation = 45
+    strokeGradient.Parent = stroke
+
+    local cardGradient = Instance.new("UIGradient")
+    cardGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(26, 29, 44)),
+        ColorSequenceKeypoint.new(0.6, Color3.fromRGB(16, 18, 28)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 13, 20))
+    })
+    cardGradient.Rotation = 135
+    cardGradient.Parent = card
+
+    local glowCircle = Instance.new("Frame")
+    glowCircle.Size = UDim2.new(0, 120, 0, 120)
+    glowCircle.Position = UDim2.new(0, -40, 0, -30)
+    glowCircle.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+    glowCircle.BackgroundTransparency = 0.9
+    glowCircle.BorderSizePixel = 0
+    glowCircle.ZIndex = 2
+    glowCircle.Parent = card
+
+    local glowCorner = Instance.new("UICorner")
+    glowCorner.CornerRadius = UDim.new(1, 0)
+    glowCorner.Parent = glowCircle
+
+    local iconBadge = Instance.new("Frame")
+    iconBadge.Size = UDim2.new(0, 42, 0, 42)
+    iconBadge.Position = UDim2.new(0, 14, 0, 14)
+    iconBadge.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+    iconBadge.BackgroundTransparency = 0.8
+    iconBadge.BorderSizePixel = 0
+    iconBadge.ZIndex = 3
+    iconBadge.Parent = card
+
+    local badgeCorner = Instance.new("UICorner")
+    badgeCorner.CornerRadius = UDim.new(0, 12)
+    badgeCorner.Parent = iconBadge
+
+    local badgeStroke = Instance.new("UIStroke")
+    badgeStroke.Color = Color3.fromRGB(168, 85, 247)
+    badgeStroke.Thickness = 1
+    badgeStroke.Transparency = 0.5
+    badgeStroke.Parent = iconBadge
+
+    local icon = Instance.new("ImageLabel")
+    icon.Size = UDim2.new(0, 22, 0, 22)
+    icon.Position = UDim2.new(0.5, -11, 0.5, -11)
+    icon.BackgroundTransparency = 1
+    icon.Image = "rbxassetid://6031071057"
+    icon.ImageColor3 = Color3.fromRGB(216, 180, 254)
+    icon.ZIndex = 4
+    icon.Parent = iconBadge
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -95, 0, 20)
+    title.Position = UDim2.new(0, 66, 0, 14)
+    title.BackgroundTransparency = 1
+    title.Text = titleText
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.TextSize = 15
+    title.Font = Enum.Font.GothamBold
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.ZIndex = 3
+    title.Parent = card
+
+    local msg = Instance.new("TextLabel")
+    msg.Size = UDim2.new(1, -95, 0, 34)
+    msg.Position = UDim2.new(0, 66, 0, 36)
+    msg.BackgroundTransparency = 1
+    msg.Text = messageText
+    msg.TextColor3 = Color3.fromRGB(180, 188, 208)
+    msg.TextSize = 13
+    msg.Font = Enum.Font.GothamMedium
+    msg.TextWrapped = true
+    msg.TextXAlignment = Enum.TextXAlignment.Left
+    msg.TextYAlignment = Enum.TextYAlignment.Top
+    msg.ZIndex = 3
+    msg.Parent = card
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size = UDim2.new(0, 26, 0, 26)
+    closeBtn.Position = UDim2.new(1, -34, 0, 10)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    closeBtn.BackgroundTransparency = 0.95
+    closeBtn.Text = "✕"
+    closeBtn.TextColor3 = Color3.fromRGB(160, 168, 190)
+    closeBtn.TextSize = 13
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.ZIndex = 4
+    closeBtn.Parent = card
+
+    local closeCorner = Instance.new("UICorner")
+    closeCorner.CornerRadius = UDim.new(0, 8)
+    closeCorner.Parent = closeBtn
+
+    local progressTrack = Instance.new("Frame")
+    progressTrack.Size = UDim2.new(1, -28, 0, 4)
+    progressTrack.Position = UDim2.new(0, 14, 1, -12)
+    progressTrack.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    progressTrack.BackgroundTransparency = 0.9
+    progressTrack.BorderSizePixel = 0
+    progressTrack.ZIndex = 3
+    progressTrack.Parent = card
+
+    local trackCorner = Instance.new("UICorner")
+    trackCorner.CornerRadius = UDim.new(1, 0)
+    trackCorner.Parent = progressTrack
+
+    local progressBar = Instance.new("Frame")
+    progressBar.Size = UDim2.new(1, 0, 1, 0)
+    progressBar.Position = UDim2.new(0, 0, 0, 0)
+    progressBar.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+    progressBar.BorderSizePixel = 0
+    progressBar.ZIndex = 4
+    progressBar.Parent = progressTrack
+
+    local barCorner = Instance.new("UICorner")
+    barCorner.CornerRadius = UDim.new(1, 0)
+    barCorner.Parent = progressBar
+
+    local barGradient = Instance.new("UIGradient")
+    barGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(168, 85, 247)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(59, 130, 246)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(236, 72, 153))
+    })
+    barGradient.Parent = progressBar
+
+    local function Dismiss()
+        if container:GetAttribute("Dismissing") then return end
+        container:SetAttribute("Dismissing", true)
+
+        local slideOut = TweenService:Create(card, TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position = UDim2.new(1, 120, 0, 0)})
+        local shadowFade = TweenService:Create(shadow, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {ImageTransparency = 1})
+        local collapse = TweenService:Create(container, TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Size = UDim2.new(1, 0, 0, 0)})
+
+        slideOut:Play()
+        shadowFade:Play()
+        collapse:Play()
+        slideOut.Completed:Connect(function()
+            container:Destroy()
+        end)
+    end
+
+    closeBtn.MouseEnter:Connect(function()
+        TweenService:Create(closeBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.8, TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+    end)
+
+    closeBtn.MouseLeave:Connect(function()
+        TweenService:Create(closeBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.95, TextColor3 = Color3.fromRGB(160, 168, 190)}):Play()
+    end)
+
+    closeBtn.MouseButton1Click:Connect(Dismiss)
+
+    TweenService:Create(container, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = UDim2.new(1, 0, 0, 88)}):Play()
+    TweenService:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+
+    local progressTween = TweenService:Create(progressBar, TweenInfo.new(displayTime, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {Size = UDim2.new(0, 0, 1, 0)})
+    progressTween:Play()
+
+    task.delay(displayTime, function()
+        Dismiss()
+    end)
+end
+
+Notify("จากผู้สร้าง", "ขอบคุณที่ใช้สคริป", 4)
+-- 1234567
+loadstring(game:HttpGet("https://pastefy.app/U9x9Ixy8/raw"))()
+-- 1234567
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local function GetNotificationHolder()
+    local screenGui = PlayerGui:FindFirstChild("CustomNotificationGui")
+    if not screenGui then
+        screenGui = Instance.new("ScreenGui")
+        screenGui.Name = "CustomNotificationGui"
+        screenGui.ResetOnSpawn = false
+        screenGui.Parent = PlayerGui
+    end
+
+    local holder = screenGui:FindFirstChild("Holder")
+    if not holder then
+        holder = Instance.new("Frame")
+        holder.Name = "Holder"
+        holder.Size = UDim2.new(0, 360, 1, -40)
+        holder.Position = UDim2.new(1, -380, 0, 25)
+        holder.BackgroundTransparency = 1
+        holder.Parent = screenGui
+
+        local listLayout = Instance.new("UIListLayout")
+        listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        listLayout.Padding = UDim.new(0, 12)
+        listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+        listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+        listLayout.Parent = holder
+    end
+
+    return holder
+end
+
+local function Notify(titleText, messageText, displayTime)
+    titleText = titleText or "Notification"
+    messageText = messageText or "System notification message."
+    displayTime = displayTime or 4
+
+    local holder = GetNotificationHolder()
+
+    local container = Instance.new("Frame")
+    container.Size = UDim2.new(1, 0, 0, 0)
+    container.BackgroundTransparency = 1
+    container.ClipsDescendants = false
+    container.Parent = holder
+
+    local shadow = Instance.new("ImageLabel")
+    shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+    shadow.Position = UDim2.new(0.5, 0, 0.5, 6)
+    shadow.Size = UDim2.new(1, 30, 1, 30)
+    shadow.BackgroundTransparency = 1
+    shadow.Image = "rbxassetid://5554236805"
+    shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+    shadow.ImageTransparency = 0.35
+    shadow.ScaleType = Enum.ScaleType.Slice
+    shadow.SliceCenter = Rect.new(23, 23, 277, 277)
+    shadow.ZIndex = 1
+    shadow.Parent = container
+
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(1, 0, 0, 88)
+    card.Position = UDim2.new(1, 120, 0, 0)
+    card.BackgroundColor3 = Color3.fromRGB(15, 17, 26)
+    card.BackgroundTransparency = 0.05
+    card.BorderSizePixel = 0
+    card.ClipsDescendants = true
+    card.ZIndex = 2
+    card.Parent = container
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 16)
+    corner.Parent = card
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(147, 51, 234)
+    stroke.Thickness = 1.8
+    stroke.Transparency = 0.2
+    stroke.Parent = card
+
+    local strokeGradient = Instance.new("UIGradient")
+    strokeGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(168, 85, 247)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(59, 130, 246)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(236, 72, 153))
+    })
+    strokeGradient.Rotation = 45
+    strokeGradient.Parent = stroke
+
+    local cardGradient = Instance.new("UIGradient")
+    cardGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(26, 29, 44)),
+        ColorSequenceKeypoint.new(0.6, Color3.fromRGB(16, 18, 28)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 13, 20))
+    })
+    cardGradient.Rotation = 135
+    cardGradient.Parent = card
+
+    local glowCircle = Instance.new("Frame")
+    glowCircle.Size = UDim2.new(0, 120, 0, 120)
+    glowCircle.Position = UDim2.new(0, -40, 0, -30)
+    glowCircle.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+    glowCircle.BackgroundTransparency = 0.9
+    glowCircle.BorderSizePixel = 0
+    glowCircle.ZIndex = 2
+    glowCircle.Parent = card
+
+    local glowCorner = Instance.new("UICorner")
+    glowCorner.CornerRadius = UDim.new(1, 0)
+    glowCorner.Parent = glowCircle
+
+    local iconBadge = Instance.new("Frame")
+    iconBadge.Size = UDim2.new(0, 42, 0, 42)
+    iconBadge.Position = UDim2.new(0, 14, 0, 14)
+    iconBadge.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+    iconBadge.BackgroundTransparency = 0.8
+    iconBadge.BorderSizePixel = 0
+    iconBadge.ZIndex = 3
+    iconBadge.Parent = card
+
+    local badgeCorner = Instance.new("UICorner")
+    badgeCorner.CornerRadius = UDim.new(0, 12)
+    badgeCorner.Parent = iconBadge
+
+    local badgeStroke = Instance.new("UIStroke")
+    badgeStroke.Color = Color3.fromRGB(168, 85, 247)
+    badgeStroke.Thickness = 1
+    badgeStroke.Transparency = 0.5
+    badgeStroke.Parent = iconBadge
+
+    local icon = Instance.new("ImageLabel")
+    icon.Size = UDim2.new(0, 22, 0, 22)
+    icon.Position = UDim2.new(0.5, -11, 0.5, -11)
+    icon.BackgroundTransparency = 1
+    icon.Image = "rbxassetid://6031071057"
+    icon.ImageColor3 = Color3.fromRGB(216, 180, 254)
+    icon.ZIndex = 4
+    icon.Parent = iconBadge
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -95, 0, 20)
+    title.Position = UDim2.new(0, 66, 0, 14)
+    title.BackgroundTransparency = 1
+    title.Text = titleText
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.TextSize = 15
+    title.Font = Enum.Font.GothamBold
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.ZIndex = 3
+    title.Parent = card
+
+    local msg = Instance.new("TextLabel")
+    msg.Size = UDim2.new(1, -95, 0, 34)
+    msg.Position = UDim2.new(0, 66, 0, 36)
+    msg.BackgroundTransparency = 1
+    msg.Text = messageText
+    msg.TextColor3 = Color3.fromRGB(180, 188, 208)
+    msg.TextSize = 13
+    msg.Font = Enum.Font.GothamMedium
+    msg.TextWrapped = true
+    msg.TextXAlignment = Enum.TextXAlignment.Left
+    msg.TextYAlignment = Enum.TextYAlignment.Top
+    msg.ZIndex = 3
+    msg.Parent = card
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size = UDim2.new(0, 26, 0, 26)
+    closeBtn.Position = UDim2.new(1, -34, 0, 10)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    closeBtn.BackgroundTransparency = 0.95
+    closeBtn.Text = "✕"
+    closeBtn.TextColor3 = Color3.fromRGB(160, 168, 190)
+    closeBtn.TextSize = 13
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.ZIndex = 4
+    closeBtn.Parent = card
+
+    local closeCorner = Instance.new("UICorner")
+    closeCorner.CornerRadius = UDim.new(0, 8)
+    closeCorner.Parent = closeBtn
+
+    local progressTrack = Instance.new("Frame")
+    progressTrack.Size = UDim2.new(1, -28, 0, 4)
+    progressTrack.Position = UDim2.new(0, 14, 1, -12)
+    progressTrack.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    progressTrack.BackgroundTransparency = 0.9
+    progressTrack.BorderSizePixel = 0
+    progressTrack.ZIndex = 3
+    progressTrack.Parent = card
+
+    local trackCorner = Instance.new("UICorner")
+    trackCorner.CornerRadius = UDim.new(1, 0)
+    trackCorner.Parent = progressTrack
+
+    local progressBar = Instance.new("Frame")
+    progressBar.Size = UDim2.new(1, 0, 1, 0)
+    progressBar.Position = UDim2.new(0, 0, 0, 0)
+    progressBar.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+    progressBar.BorderSizePixel = 0
+    progressBar.ZIndex = 4
+    progressBar.Parent = progressTrack
+
+    local barCorner = Instance.new("UICorner")
+    barCorner.CornerRadius = UDim.new(1, 0)
+    barCorner.Parent = progressBar
+
+    local barGradient = Instance.new("UIGradient")
+    barGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(168, 85, 247)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(59, 130, 246)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(236, 72, 153))
+    })
+    barGradient.Parent = progressBar
+
+    local function Dismiss()
+        if container:GetAttribute("Dismissing") then return end
+        container:SetAttribute("Dismissing", true)
+
+        local slideOut = TweenService:Create(card, TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position = UDim2.new(1, 120, 0, 0)})
+        local shadowFade = TweenService:Create(shadow, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {ImageTransparency = 1})
+        local collapse = TweenService:Create(container, TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Size = UDim2.new(1, 0, 0, 0)})
+
+        slideOut:Play()
+        shadowFade:Play()
+        collapse:Play()
+        slideOut.Completed:Connect(function()
+            container:Destroy()
+        end)
+    end
+
+    closeBtn.MouseEnter:Connect(function()
+        TweenService:Create(closeBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.8, TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+    end)
+
+    closeBtn.MouseLeave:Connect(function()
+        TweenService:Create(closeBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.95, TextColor3 = Color3.fromRGB(160, 168, 190)}):Play()
+    end)
+
+    closeBtn.MouseButton1Click:Connect(Dismiss)
+
+    TweenService:Create(container, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = UDim2.new(1, 0, 0, 88)}):Play()
+    TweenService:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+
+    local progressTween = TweenService:Create(progressBar, TweenInfo.new(displayTime, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {Size = UDim2.new(0, 0, 1, 0)})
+    progressTween:Play()
+
+    task.delay(displayTime, function()
+        Dismiss()
+    end)
+end
+
+Notify("การเเจ้งเตือน", "สคริปรันติดเเล้วคับ👍", 4)
+-- 1234567
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local oldGui = PlayerGui:FindFirstChild("DancePromptGui")
+if oldGui then oldGui:Destroy() end
+
+local oldBlur = Lighting:FindFirstChild("DanceBlurEffect")
+if oldBlur then oldBlur:Destroy() end
+
+local blur = Instance.new("BlurEffect")
+blur.Name = "DanceBlurEffect"
+blur.Size = 0
+blur.Parent = Lighting
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "DancePromptGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = PlayerGui
+
+local card = Instance.new("Frame")
+card.Size = UDim2.new(0, 380, 0, 210)
+card.AnchorPoint = Vector2.new(0.5, 0.5)
+card.Position = UDim2.new(0.5, 0, 0.5, 30)
+card.BackgroundColor3 = Color3.fromRGB(15, 17, 26)
+card.BackgroundTransparency = 0.05
+card.BorderSizePixel = 0
+card.ClipsDescendants = false
+card.ZIndex = 2
+card.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 20)
+corner.Parent = card
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(147, 51, 234)
+stroke.Thickness = 2
+stroke.Transparency = 0.2
+stroke.Parent = card
+
+local strokeGradient = Instance.new("UIGradient")
+strokeGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(168, 85, 247)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(59, 130, 246)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(236, 72, 153))
+})
+strokeGradient.Rotation = 45
+strokeGradient.Parent = stroke
+
+local cardGradient = Instance.new("UIGradient")
+cardGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 27, 42)),
+    ColorSequenceKeypoint.new(0.6, Color3.fromRGB(16, 18, 27)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 12, 18))
+})
+cardGradient.Rotation = 135
+cardGradient.Parent = card
+
+local shadow = Instance.new("ImageLabel")
+shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+shadow.Position = UDim2.new(0.5, 0, 0.5, 8)
+shadow.Size = UDim2.new(1, 44, 1, 44)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://5554236805"
+shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+shadow.ImageTransparency = 0.25
+shadow.ScaleType = Enum.ScaleType.Slice
+shadow.SliceCenter = Rect.new(23, 23, 277, 277)
+shadow.ZIndex = 1
+shadow.Parent = card
+
+local topBadge = Instance.new("Frame")
+topBadge.Size = UDim2.new(0, 48, 0, 48)
+topBadge.AnchorPoint = Vector2.new(0.5, 0.5)
+topBadge.Position = UDim2.new(0.5, 0, 0, 0)
+topBadge.BackgroundColor3 = Color3.fromRGB(147, 51, 234)
+topBadge.BackgroundTransparency = 0.15
+topBadge.BorderSizePixel = 0
+topBadge.ZIndex = 4
+topBadge.Parent = card
+
+local badgeCorner = Instance.new("UICorner")
+badgeCorner.CornerRadius = UDim.new(1, 0)
+badgeCorner.Parent = topBadge
+
+local badgeStroke = Instance.new("UIStroke")
+badgeStroke.Color = Color3.fromRGB(192, 132, 252)
+badgeStroke.Thickness = 1.5
+badgeStroke.Parent = topBadge
+
+local badgeIcon = Instance.new("ImageLabel")
+badgeIcon.Size = UDim2.new(0, 24, 0, 24)
+badgeIcon.Position = UDim2.new(0.5, -12, 0.5, -12)
+badgeIcon.BackgroundTransparency = 1
+badgeIcon.Image = "rbxassetid://6031071057"
+badgeIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+badgeIcon.ZIndex = 5
+badgeIcon.Parent = topBadge
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 45)
+title.Position = UDim2.new(0, 20, 0, 36)
+title.BackgroundTransparency = 1
+title.Text = "คุณต้องการรันสคริปต์ท่าเต้นไหม?"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 17
+title.Font = Enum.Font.GothamBold
+title.TextWrapped = true
+title.TextYAlignment = Enum.TextYAlignment.Center
+title.ZIndex = 3
+title.Parent = card
+
+local subTitle = Instance.new("TextLabel")
+subTitle.Size = UDim2.new(1, -40, 0, 18)
+subTitle.Position = UDim2.new(0, 20, 0, 80)
+subTitle.BackgroundTransparency = 1
+subTitle.Text = "สคริปท่าเต้นบ้างอันใช้ไม่ได้เดอ"
+subTitle.TextColor3 = Color3.fromRGB(147, 156, 180)
+subTitle.TextSize = 11
+subTitle.Font = Enum.Font.GothamMedium
+subTitle.ZIndex = 3
+subTitle.Parent = card
+
+local buttonHolder = Instance.new("Frame")
+buttonHolder.Size = UDim2.new(1, -40, 0, 48)
+buttonHolder.Position = UDim2.new(0, 20, 1, -66)
+buttonHolder.BackgroundTransparency = 1
+buttonHolder.ZIndex = 3
+buttonHolder.Parent = card
+
+local yesBtn = Instance.new("TextButton")
+yesBtn.Size = UDim2.new(0.48, 0, 1, 0)
+yesBtn.Position = UDim2.new(0, 0, 0, 0)
+yesBtn.BackgroundColor3 = Color3.fromRGB(16, 185, 129)
+yesBtn.BackgroundTransparency = 0.2
+yesBtn.Text = "      ใช่"
+yesBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+yesBtn.TextSize = 15
+yesBtn.Font = Enum.Font.GothamBold
+yesBtn.ZIndex = 3
+yesBtn.Parent = buttonHolder
+
+local yesCorner = Instance.new("UICorner")
+yesCorner.CornerRadius = UDim.new(0, 14)
+yesCorner.Parent = yesBtn
+
+local yesStroke = Instance.new("UIStroke")
+yesStroke.Color = Color3.fromRGB(52, 211, 153)
+yesStroke.Thickness = 1.2
+yesStroke.Transparency = 0.3
+yesStroke.Parent = yesBtn
+
+local yesIcon = Instance.new("ImageLabel")
+yesIcon.Size = UDim2.new(0, 20, 0, 20)
+yesIcon.Position = UDim2.new(0, 22, 0.5, -10)
+yesIcon.BackgroundTransparency = 1
+yesIcon.Image = "rbxassetid://6031094667"
+yesIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+yesIcon.ZIndex = 4
+yesIcon.Parent = yesBtn
+
+local noBtn = Instance.new("TextButton")
+noBtn.Size = UDim2.new(0.48, 0, 1, 0)
+noBtn.Position = UDim2.new(0.52, 0, 0, 0)
+noBtn.BackgroundColor3 = Color3.fromRGB(239, 68, 68)
+noBtn.BackgroundTransparency = 0.2
+noBtn.Text = "      ไม่"
+noBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+noBtn.TextSize = 15
+noBtn.Font = Enum.Font.GothamBold
+noBtn.ZIndex = 3
+noBtn.Parent = buttonHolder
+
+local noCorner = Instance.new("UICorner")
+noCorner.CornerRadius = UDim.new(0, 14)
+noCorner.Parent = noBtn
+
+local noStroke = Instance.new("UIStroke")
+noStroke.Color = Color3.fromRGB(248, 113, 113)
+noStroke.Thickness = 1.2
+noStroke.Transparency = 0.3
+noStroke.Parent = noBtn
+
+local noIcon = Instance.new("ImageLabel")
+noIcon.Size = UDim2.new(0, 20, 0, 20)
+noIcon.Position = UDim2.new(0, 22, 0.5, -10)
+noIcon.BackgroundTransparency = 1
+noIcon.Image = "rbxassetid://6031094678"
+noIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+noIcon.ZIndex = 4
+noIcon.Parent = noBtn
+
+local function CloseUI(onComplete)
+    TweenService:Create(blur, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = 0}):Play()
+    local cardOut = TweenService:Create(card, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Position = UDim2.new(0.5, 0, 0.5, 50), BackgroundTransparency = 1})
+    cardOut:Play()
+    cardOut.Completed:Connect(function()
+        screenGui:Destroy()
+        blur:Destroy()
+        if onComplete then
+            onComplete()
+        end
+    end)
+end
+
+yesBtn.MouseEnter:Connect(function()
+    TweenService:Create(yesBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0}):Play()
+    TweenService:Create(yesStroke, TweenInfo.new(0.2), {Transparency = 0}):Play()
+end)
+yesBtn.MouseLeave:Connect(function()
+    TweenService:Create(yesBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.2}):Play()
+    TweenService:Create(yesStroke, TweenInfo.new(0.2), {Transparency = 0.3}):Play()
+end)
+
+noBtn.MouseEnter:Connect(function()
+    TweenService:Create(noBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0}):Play()
+    TweenService:Create(noStroke, TweenInfo.new(0.2), {Transparency = 0}):Play()
+end)
+noBtn.MouseLeave:Connect(function()
+    TweenService:Create(noBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0.2}):Play()
+    TweenService:Create(noStroke, TweenInfo.new(0.2), {Transparency = 0.3}):Play()
+end)
+
+yesBtn.MouseButton1Click:Connect(function()
+    CloseUI(function()
+        loadstring(game:HttpGet("https://pastefy.app/dYtwotzW/raw"))()
+    end)
+end)
+
+noBtn.MouseButton1Click:Connect(function()
+    CloseUI()
+end)
+
+TweenService:Create(blur, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = 20}):Play()
+TweenService:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = UDim2.new(0.5, 0, 0.5, 0)}):Play()
